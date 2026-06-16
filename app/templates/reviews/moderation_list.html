@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Модерация рецензий — Электронная библиотека{% endblock %}
+
+{% block content %}
+<h1 class="mb-4" style="font-size:1.4rem; font-weight:700; letter-spacing:-.02em;">
+    <i class="bi bi-shield-check me-2" style="color:var(--accent);"></i>Модерация рецензий
+</h1>
+
+{% if reviews %}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Книга</th>
+                    <th>Пользователь</th>
+                    <th>Дата</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for review in reviews %}
+                <tr>
+                    <td style="max-width:300px;">
+                        <span style="font-size:.875rem;">{{ review.book_title }}</span>
+                    </td>
+                    <td style="white-space:nowrap; font-size:.875rem;">
+                        {{ review.last_name }} {{ review.first_name[0] }}. {{ review.middle_name[0] }}.
+                    </td>
+                    <td style="white-space:nowrap; font-size:.78rem; color:var(--text-muted);">
+                        {{ review.created_at.strftime('%d.%m.%Y %H:%M') }}
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('reviews.moderation_detail', review_id=review.id) }}"
+                           class="btn btn-sm btn-outline-secondary">
+                            Рассмотреть <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">✅</div>
+    <p>Нет рецензий, ожидающих модерации.</p>
+</div>
+{% endif %}
+
+{% if total_pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if page == 1 %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('reviews.moderation_list', page=page - 1) }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% for p in range(1, total_pages + 1) %}
+        <li class="page-item {% if p == page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('reviews.moderation_list', page=p) }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+        <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('reviews.moderation_list', page=page + 1) }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

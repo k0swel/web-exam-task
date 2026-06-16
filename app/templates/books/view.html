@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} — Электронная библиотека{% endblock %}
+
+{% block content %}
+<div class="page-breadcrumb">
+    <a href="{{ url_for('main.index') }}"><i class="bi bi-grid-3x3-gap me-1"></i>Каталог</a>
+    <span class="sep">/</span>
+    <span>{{ book.title }}</span>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Обложка -->
+    <div class="col-md-3 d-flex justify-content-center justify-content-md-start">
+        {% if cover %}
+        <img src="{{ url_for('static', filename='uploads/covers/' + cover.filename) }}"
+             alt="Обложка «{{ book.title }}»" class="book-cover-img">
+        {% else %}
+        <div class="book-cover-placeholder">{{ book.title[0]|upper }}</div>
+        {% endif %}
+    </div>
+
+    <!-- Детали -->
+    <div class="col-md-9">
+        <h1 style="font-size:1.7rem; font-weight:800; line-height:1.25; letter-spacing:-.02em; margin-bottom:.4rem;">
+            {{ book.title }}
+        </h1>
+        <p style="color:var(--text-muted); font-size:.9rem; margin-bottom:1.25rem;">{{ book.author }}</p>
+
+        <dl class="book-meta row">
+            <dt class="col-sm-3">Издательство</dt>
+            <dd class="col-sm-9">{{ book.publisher }}</dd>
+            <dt class="col-sm-3">Год издания</dt>
+            <dd class="col-sm-9">{{ book.year }}</dd>
+            <dt class="col-sm-3">Страниц</dt>
+            <dd class="col-sm-9">{{ book.pages }}</dd>
+            <dt class="col-sm-3">Жанры</dt>
+            <dd class="col-sm-9">
+                {% for genre in genres %}
+                <span class="badge bg-secondary me-1">{{ genre.name }}</span>
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endfor %}
+            </dd>
+        </dl>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            {% if current_user.is_authenticated and current_user.role_name in ['Администратор', 'Модератор'] %}
+            <a href="{{ url_for('books.edit', book_id=book.id) }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-pencil me-1"></i>Редактировать
+            </a>
+            {% endif %}
+            {% if current_user.is_authenticated and current_user.role_name == 'Администратор' %}
+            <button type="button" class="btn btn-sm btn-outline-danger"
+                    data-bs-toggle="modal" data-bs-target="#deleteModal">
+                <i class="bi bi-trash me-1"></i>Удалить
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<hr>
+
+<div class="mb-4">
+    <div class="section-title">Описание</div>
+    <div class="book-description">{{ book.description | markdown }}</div>
+</div>
+
+<hr>
+
+<div class="section-title">
+    Рецензии
+    {% if reviews %}
+    <span style="font-weight:400; font-size:.8rem; color:var(--text-muted); border:none; margin-left:.4rem;">{{ reviews|length }}</span>
+    {% endif %}
+</div>
+
+{% if reviews %}
+    {% for review in reviews %}
+    <div class="card review-card mb-3">
+        <div class="card-body">
+            <div class="d-flex align-items-start gap-3">
+                <div class="reviewer-avatar">{{ review.first_name[0] }}{{ review.last_name[0] }}</div>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-1 mb-2">
+                        <strong style="font-size:.875rem;">
+                            {{ review.last_name }} {{ review.first_name }} {{ review.middle_name }}
+                        </strong>
+                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                            <span class="star-rating">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}</span>
+                            <span style="font-size:.75rem; color:var(--text-muted);">
+                                {{ review.created_at.strftime('%d.%m.%Y') }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="review-text">{{ review.text | markdown }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="empty-state" style="padding:2rem 0;">
+    <div class="empty-icon" style="font-size:2rem;">💬</div>
+    <p style="font-size:.875rem;">У этой книги пока нет одобренных рецензий.</p>
+</div>
+{% endif %}
+
+{% if user_review %}
+<div class="mt-4">
+    <div class="section-title">Ваша рецензия</div>
+    <div class="card mb-3" style="border-color: rgba(129,140,248,.3);">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="star-rating">{{ '★' * user_review.rating }}{{ '☆' * (5 - user_review.rating) }}</span>
+                {% if user_review.status_name == 'Одобрена' %}
+                <span class="badge status-badge-approved">{{ user_review.status_name }}</span>
+                {% elif user_review.status_name == 'Отклонена' %}
+                <span class="badge status-badge-rejected">{{ user_review.status_name }}</span>
+                {% else %}
+                <span class="badge status-badge-pending">{{ user_review.status_name }}</span>
+                {% endif %}
+            </div>
+            <div class="review-text">{{ user_review.text | markdown }}</div>
+        </div>
+    </div>
+</div>
+{% elif can_review %}
+<div class="mt-3">
+    <a href="{{ url_for('reviews.add', book_id=book.id) }}" class="btn btn-primary">
+        <i class="bi bi-pencil-square me-1"></i>Написать рецензию
+    </a>
+</div>
+{% endif %}
+
+{% if current_user.is_authenticated and current_user.role_name == 'Администратор' %}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <form method="post" action="{{ url_for('books.delete', book_id=book.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-trash me-2" style="color:var(--danger);"></i>Удаление книги
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" style="font-size:.875rem; color:var(--text-muted);">
+                    Вы уверены, что хотите удалить<br>
+                    <span style="color:var(--text); font-weight:600;">«{{ book.title }}»</span>?
+                </div>
+                <div class="modal-footer gap-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

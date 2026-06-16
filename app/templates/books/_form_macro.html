@@ -1,0 +1,54 @@
+{% macro book_fields(form, show_cover=False) %}
+<div class="mb-3">
+    {{ form.title.label(class="form-label") }}
+    {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else "")) }}
+    {% for error in form.title.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+</div>
+
+<div class="mb-3">
+    {{ form.description.label(class="form-label") }}
+    {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), id="description", rows=8) }}
+    <div class="form-text">Поддерживается разметка Markdown.</div>
+    {% for error in form.description.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        {{ form.author.label(class="form-label") }}
+        {{ form.author(class="form-control" + (" is-invalid" if form.author.errors else "")) }}
+        {% for error in form.author.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-md-4 mb-3">
+        {{ form.publisher.label(class="form-label") }}
+        {{ form.publisher(class="form-control" + (" is-invalid" if form.publisher.errors else "")) }}
+        {% for error in form.publisher.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-md-4 mb-3">
+        {{ form.year.label(class="form-label") }}
+        {{ form.year(class="form-control" + (" is-invalid" if form.year.errors else "")) }}
+        {% for error in form.year.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        {{ form.pages.label(class="form-label") }}
+        {{ form.pages(class="form-control" + (" is-invalid" if form.pages.errors else "")) }}
+        {% for error in form.pages.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-md-6 mb-3">
+        {{ form.genres.label(class="form-label") }}
+        {{ form.genres(class="form-select" + (" is-invalid" if form.genres.errors else ""), multiple=True, size=5) }}
+        <div class="form-text">Удерживайте Ctrl (Cmd на Mac), чтобы выбрать несколько жанров.</div>
+        {% for error in form.genres.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+    </div>
+</div>
+
+{% if show_cover %}
+<div class="mb-3">
+    {{ form.cover.label(class="form-label") }}
+    {{ form.cover(class="form-control" + (" is-invalid" if form.cover.errors else "")) }}
+    {% for error in form.cover.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+</div>
+{% endif %}
+{% endmacro %}

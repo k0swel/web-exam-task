@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from 'books/_form_macro.html' import book_fields %}
+
+{% block title %}
+    {% if mode == 'add' %}Добавление книги{% else %}Редактирование книги{% endif %} — Электронная библиотека
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="page-breadcrumb">
+    <a href="{{ url_for('main.index') }}"><i class="bi bi-grid-3x3-gap me-1"></i>Каталог</a>
+    <span class="sep">/</span>
+    {% if mode == 'edit' %}
+    <a href="{{ url_for('books.view', book_id=book.id) }}">{{ book.title }}</a>
+    <span class="sep">/</span>
+    <span>Редактирование</span>
+    {% else %}
+    <span>Новая книга</span>
+    {% endif %}
+</div>
+
+<h1 class="mb-4" style="font-size:1.4rem; font-weight:700; letter-spacing:-.02em;">
+    {% if mode == 'add' %}
+    <i class="bi bi-plus-circle me-2" style="color:var(--accent);"></i>Добавление книги
+    {% else %}
+    <i class="bi bi-pencil me-2" style="color:var(--accent);"></i>Редактирование книги
+    {% endif %}
+</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {{ form.hidden_tag() }}
+            {{ book_fields(form, show_cover=(mode == 'add')) }}
+            <hr>
+            <div class="d-flex gap-2">
+                {{ form.submit(class="btn btn-primary") }}
+                {% if mode == 'edit' %}
+                <a href="{{ url_for('books.view', book_id=book.id) }}" class="btn btn-secondary">Отмена</a>
+                {% else %}
+                <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Отмена</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+<script>
+    new EasyMDE({ element: document.getElementById('description'), spellChecker: false, status: false });
+</script>
+{% endblock %}

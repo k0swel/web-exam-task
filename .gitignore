@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+app/static/uploads/covers/*
+!app/static/uploads/covers/.gitkeep

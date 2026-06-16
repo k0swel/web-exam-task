@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Рассмотрение рецензии — Электронная библиотека{% endblock %}
+
+{% block content %}
+<div class="page-breadcrumb">
+    <a href="{{ url_for('reviews.moderation_list') }}"><i class="bi bi-shield-check me-1"></i>Модерация</a>
+    <span class="sep">/</span>
+    <span>Рецензия #{{ review.id }}</span>
+</div>
+
+<h1 class="mb-4" style="font-size:1.4rem; font-weight:700; letter-spacing:-.02em;">
+    <i class="bi bi-shield-check me-2" style="color:var(--accent);"></i>Рассмотрение рецензии
+</h1>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="book-meta row mb-0">
+            <dt class="col-sm-2">Книга</dt>
+            <dd class="col-sm-10">
+                <a href="{{ url_for('books.view', book_id=review.book_id) }}">{{ review.book_title }}</a>
+            </dd>
+            <dt class="col-sm-2">Автор</dt>
+            <dd class="col-sm-10">{{ review.last_name }} {{ review.first_name }} {{ review.middle_name }}</dd>
+            <dt class="col-sm-2">Дата</dt>
+            <dd class="col-sm-10">{{ review.created_at.strftime('%d.%m.%Y %H:%M') }}</dd>
+            <dt class="col-sm-2">Оценка</dt>
+            <dd class="col-sm-10">
+                <span class="star-rating">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}</span>
+                <span style="font-size:.8rem; color:var(--text-muted); margin-left:.4rem;">({{ review.rating }} из 5)</span>
+            </dd>
+            <dt class="col-sm-2">Статус</dt>
+            <dd class="col-sm-10 mb-0">
+                <span class="badge status-badge-pending">{{ review.status_name }}</span>
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<div class="section-title">Текст рецензии</div>
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="review-text">{{ review.text | markdown }}</div>
+    </div>
+</div>
+
+<div class="d-flex gap-2">
+    <form method="post" action="{{ url_for('reviews.reject', review_id=review.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-x-circle me-1"></i>Отклонить
+        </button>
+    </form>
+    <form method="post" action="{{ url_for('reviews.approve', review_id=review.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-circle me-1"></i>Одобрить
+        </button>
+    </form>
+    <a href="{{ url_for('reviews.moderation_list') }}" class="btn btn-secondary">Назад</a>
+</div>
+{% endblock %}

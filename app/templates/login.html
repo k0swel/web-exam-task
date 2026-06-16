@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход — Электронная библиотека{% endblock %}
+
+{% block content %}
+<div class="login-page">
+    <!-- Декоративная панель -->
+    <div class="login-panel-left d-none d-md-flex">
+        <div class="login-brand-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+        </div>
+        <div class="login-title">Электронная<br>библиотека</div>
+        <div class="login-subtitle">
+            Цифровая коллекция книг с системой рецензий и модерации.
+        </div>
+        <div class="login-dots">
+            <div class="login-dot-item">
+                <span class="login-dot-num">∞</span>
+                <span class="login-dot-label">Книг</span>
+            </div>
+            <div class="login-dot-item">
+                <span class="login-dot-num">★</span>
+                <span class="login-dot-label">Рецензий</span>
+            </div>
+            <div class="login-dot-item">
+                <span class="login-dot-num">3</span>
+                <span class="login-dot-label">Роли</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Форма входа -->
+    <div class="login-panel-right">
+        <div class="login-form-wrap">
+            <div class="login-form-title">Вход в аккаунт</div>
+            <div class="login-form-sub">Введите ваши учётные данные для продолжения</div>
+
+            {% if login_error %}
+            <div class="alert alert-danger py-2 mb-3" style="font-size:.85rem;">
+                <i class="bi bi-exclamation-circle me-1"></i>{{ login_error }}
+            </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="mb-3">
+                    {{ form.login.label(class="form-label") }}
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-person" style="font-size:.9rem;"></i>
+                        </span>
+                        {{ form.login(class="form-control" + (" is-invalid" if form.login.errors else ""),
+                                      placeholder="Введите логин", autofocus=true) }}
+                    </div>
+                    {% for error in form.login.errors %}
+                    <div class="text-danger mt-1" style="font-size:.78rem;">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="mb-3">
+                    {{ form.password.label(class="form-label") }}
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-lock" style="font-size:.9rem;"></i>
+                        </span>
+                        {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""),
+                                         placeholder="Введите пароль") }}
+                    </div>
+                    {% for error in form.password.errors %}
+                    <div class="text-danger mt-1" style="font-size:.78rem;">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="mb-4 form-check">
+                    {{ form.remember_me(class="form-check-input") }}
+                    {{ form.remember_me.label(class="form-check-label",
+                       style="font-size:.85rem; color:var(--text-muted);") }}
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Войти
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
